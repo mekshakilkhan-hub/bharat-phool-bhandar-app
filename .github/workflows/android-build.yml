@@ -6,7 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Download repository
         uses: actions/checkout@v4
@@ -37,7 +36,7 @@ jobs:
 
       - name: Create Android project
         run: |
-          npx cap init "Bharat Phool Bhandar" com.bharatphoolbhandar.app --web-dir www
+          npx cap init "Bharat Phool Bhandar" "com.bharatphoolbhandar.app" --web-dir www
           npx cap add android
           npx cap sync android
 
@@ -51,4 +50,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Bharat-Phool-Bhandar-AAB
-          path: android/app/build/outputs/bundle/release/*.aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
