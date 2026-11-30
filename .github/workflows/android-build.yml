@@ -6,6 +6,7 @@ name: Build Bharat Phool Bhandar Android App
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Download repository
         uses: actions/checkout@v4
@@ -23,11 +24,19 @@ jobs:
 
       - name: Prepare app files
         run: |
+          set -e
+          test -f index.html
           mkdir -p www
           cp index.html www/
-          cp -R assets www/
-          if [ -f manifest.webmanifest ]; then cp manifest.webmanifest www/; fi
-          if [ -f sw.js ]; then cp sw.js www/; fi
+          if [ -d assets ]; then
+            cp -R assets/. www/
+          fi
+          if [ -f manifest.webmanifest ]; then
+            cp manifest.webmanifest www/
+          fi
+          if [ -f sw.js ]; then
+            cp sw.js www/
+          fi
 
       - name: Install Capacitor
         run: |
