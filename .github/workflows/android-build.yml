@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-   steps:
+    steps:
       - name: Download repository
         uses: actions/checkout@v4
 
