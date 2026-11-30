@@ -1,1 +1,33 @@
 
+name: Extract Flower Photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract all five ZIP files
+        run: |
+          mkdir -p extracted_photos
+          find . -maxdepth 1 -type f -iname "*.zip" -print0 | while IFS= read -r -d '' file; do
+            folder="extracted_photos/$(basename "$file" .zip)"
+            mkdir -p "$folder"
+            unzip -o "$file" -d "$folder"
+          done
+
+      - name: Save extracted photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracted_photos
+          git diff --cached --quiet || git commit -m "Extract flower photos"
+          git push
