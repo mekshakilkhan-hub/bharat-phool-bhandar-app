@@ -1,0 +1,54 @@
+name: Build Bharat Phool Bhandar Android App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+   steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Prepare app files
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp -R assets www/
+          if [ -f manifest.webmanifest ]; then cp manifest.webmanifest www/; fi
+          if [ -f sw.js ]; then cp sw.js www/; fi
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+      - name: Create Android project
+        run: |
+          npx cap init "Bharat Phool Bhandar" com.bharatphoolbhandar.app --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Android App Bundle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Save AAB file
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bharat-Phool-Bhandar-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
