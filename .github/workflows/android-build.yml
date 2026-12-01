@@ -50,7 +50,25 @@ jobs:
           npx cap init "Bharat Phool Bhandar" "com.bharatphoolbhandar.app" --web-dir www
           npx cap add android
           npx cap sync android
+- name: Set minimum Android SDK to 24
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+          s, n = re.subn(
+              r'(?m)^(\s*minSdkVersion\s*=\s*)\d+',
+              r'\g<1>24',
+              s,
+              count=1
+          )
+          if n != 1:
+              raise SystemExit("minSdkVersion setting not found")
+          p.write_text(s)
+          print("minSdkVersion set to 24")
+          PY
       - name: Configure Android release signing
         shell: bash
         env:
