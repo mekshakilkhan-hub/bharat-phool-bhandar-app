@@ -50,7 +50,41 @@ jobs:
           npx cap init "Bharat Phool Bhandar" "com.bharatphoolbhandar.app" --web-dir www
           npx cap add android
           npx cap sync android
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-key.jks
 
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+
+          s = s.replace("android {", """android {
+              signingConfigs {
+                  release {
+                      storeFile file("upload-key.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias "bfb-upload-key"
+                      keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  }
+              }""", 1)
+
+          s, n = re.subn(
+              r'(buildTypes\s*\{\s*release\s*\{)',
+              r'\1\n            signingConfig signingConfigs.release',
+              s, count=1
+          )
+
+          if n != 1:
+              raise SystemExit("Release build type not found")
+
+          p.write_text(s)
+          PY
       - name: Build Android App Bundle
         run: |
           cd android
