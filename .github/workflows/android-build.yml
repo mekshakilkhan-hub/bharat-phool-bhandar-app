@@ -1,6 +1,6 @@
 name: Build Bharat Phool Bhandar Android App
 
-on:
+'on':
   workflow_dispatch:
 
 jobs:
