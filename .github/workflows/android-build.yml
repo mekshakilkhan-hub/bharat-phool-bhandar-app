@@ -23,11 +23,15 @@ jobs:
           node-version: '20'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: ''
 
       - name: Install Android API 36
         run: |
-          yes | sdkmanager --licenses || true
+          set -e
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Prepare app files
