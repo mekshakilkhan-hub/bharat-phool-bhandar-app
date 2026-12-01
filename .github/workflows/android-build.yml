@@ -22,6 +22,14 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android API 36
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
       - name: Prepare app files
         shell: bash
         run: |
@@ -54,7 +62,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set minimum Android SDK to 24
+      - name: Set Android SDK versions
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -63,18 +71,48 @@ jobs:
           p = Path("android/variables.gradle")
           s = p.read_text()
 
+          values = {
+              "minSdkVersion": 24,
+              "compileSdkVersion": 36,
+              "targetSdkVersion": 36,
+          }
+
+          for key, value in values.items():
+              pattern = rf'(?m)^(\s*{key}\s*=\s*)\d+'
+              s, count = re.subn(
+                  pattern,
+                  rf'\g<1>{value}',
+                  s,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit(f"{key} setting not found")
+
+          p.write_text(s)
+          print("Android SDK versions updated successfully")
+          PY
+
+      - name: Set app version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+
           s, n = re.subn(
-              r'(?m)^(\s*minSdkVersion\s*=\s*)\d+',
-              r'\g<1>24',
+              r'(?m)^(\s*versionCode\s+)\d+',
+              r'\g<1>2',
               s,
               count=1
           )
 
           if n != 1:
-              raise SystemExit("minSdkVersion setting not found")
+              raise SystemExit("versionCode setting not found")
 
           p.write_text(s)
-          print("minSdkVersion set to 24")
+          print("App versionCode set to 2")
           PY
 
       - name: Configure Android release signing
@@ -101,9 +139,6 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
 
-          if "android {" not in s:
-              raise SystemExit("Android Gradle block not found")
-
           signing = """android {
               signingConfigs {
                   release {
@@ -113,6 +148,9 @@ jobs:
                       keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                   }
               }"""
+
+          if "android {" not in s:
+              raise SystemExit("Android Gradle block not found")
 
           s = s.replace("android {", signing, 1)
 
