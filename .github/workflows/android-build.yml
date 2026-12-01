@@ -1,4 +1,98 @@
-- name: Set app version
+name: Build Bharat Phool Bhandar Android App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android API 36
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Prepare app files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f index.html
+          mkdir -p www
+          cp index.html www/
+
+          if [ -d assets ]; then
+            cp -R assets/. www/
+          fi
+
+          if [ -f manifest.webmanifest ]; then
+            cp manifest.webmanifest www/
+          fi
+
+          if [ -f sw.js ]; then
+            cp sw.js www/
+          fi
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/android@6
+          npm install --save-dev @capacitor/cli@6
+
+      - name: Create Android project
+        run: |
+          npx cap init "Bharat Phool Bhandar" "com.bharatphoolbhandar.app" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Set Android SDK versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+
+          values = {
+              "minSdkVersion": 24,
+              "compileSdkVersion": 36,
+              "targetSdkVersion": 36,
+          }
+
+          for key, value in values.items():
+              pattern = rf'(?m)^(\s*{key}\s*=\s*)\d+'
+              s, count = re.subn(
+                  pattern,
+                  rf'\g<1>{value}',
+                  s,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit(f"{key} setting not found")
+
+          p.write_text(s)
+          print("Android SDK versions updated successfully")
+          PY
+
+      - name: Set app version
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -20,3 +114,70 @@
           p.write_text(s)
           print("App versionCode set to 2")
           PY
+
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-key.jks
+
+          test -s android/app/upload-key.jks
+
+          keytool -list \
+            -keystore android/app/upload-key.jks \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -alias bfb-upload-key
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+
+          signing = """android {
+              signingConfigs {
+                  release {
+                      storeFile file("upload-key.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias "bfb-upload-key"
+                      keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  }
+              }"""
+
+          if "android {" not in s:
+              raise SystemExit("Android Gradle block not found")
+
+          s = s.replace("android {", signing, 1)
+
+          s, n = re.subn(
+              r'(buildTypes\s*\{\s*release\s*\{)',
+              r'\1\n            signingConfig signingConfigs.release',
+              s,
+              count=1
+          )
+
+          if n != 1:
+              raise SystemExit("Release build type not found")
+
+          p.write_text(s)
+          PY
+
+      - name: Build Android App Bundle
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --stacktrace
+
+      - name: Save AAB file
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bharat-Phool-Bhandar-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
