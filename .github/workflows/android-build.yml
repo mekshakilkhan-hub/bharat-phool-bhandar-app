@@ -38,13 +38,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f index.html
+
+          test -f index.html || {
+            echo "ERROR: index.html not found"
+            exit 1
+          }
+
+          test -d assets || {
+            echo "ERROR: assets folder not found"
+            exit 1
+          }
+
           mkdir -p www
           cp index.html www/
 
-          if [ -d assets ]; then
-            cp -R assets/. www/
-          fi
+          mkdir -p www/assets
+          cp -R assets/. www/assets/
+
+          echo "Checking copied assets..."
+          find www/assets -type f | wc -l
+
+          test -f www/assets/event-event-decoration-01.jpeg
+          test -f www/assets/car-decoration-01.jpg
 
           if [ -f manifest.webmanifest ]; then
             cp manifest.webmanifest www/
@@ -53,6 +68,8 @@ jobs:
           if [ -f sw.js ]; then
             cp sw.js www/
           fi
+
+          echo "App files prepared successfully"
 
       - name: Install Capacitor
         run: |
