@@ -133,7 +133,7 @@ jobs:
               raise SystemExit("versionCode setting not found")
 
           p.write_text(s)
-          print("App versionCode set to 2")
+          print("App versionCode set to 3")
           PY
 
       - name: Configure Android release signing
