@@ -83,6 +83,89 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Configure Firebase for the Android app
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f google-services.json || {
+            echo "ERROR: google-services.json is missing from the repository root."
+            echo "Add the correct Firebase JSON file to the repository root."
+            exit 1
+          }
+
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("android/app/google-services.json").read_text())
+          clients = config.get("client", [])
+          expected_project = "bharat-phool-bhandar"
+          expected_package = "com.bharatphoolbhandar.app"
+
+          actual_project = config.get("project_info", {}).get("project_id")
+          if actual_project != expected_project:
+              raise SystemExit(
+                  f"Wrong Firebase project: {actual_project!r}"
+              )
+
+          matches = [
+              client.get("client_info", {})
+                    .get("android_client_info", {})
+                    .get("package_name")
+              for client in clients
+          ]
+
+          if expected_package not in matches:
+              raise SystemExit(
+                  f"Wrong Android package. Found: {matches}"
+              )
+
+          print("Firebase project and package verified.")
+          PY
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root_gradle = Path("android/build.gradle")
+          app_gradle = Path("android/app/build.gradle")
+
+          if not root_gradle.is_file() or not app_gradle.is_file():
+              raise SystemExit("Android Gradle files not found.")
+
+          root_text = root_gradle.read_text()
+
+          if "com.google.gms:google-services" not in root_text:
+              match = re.search(
+                  r"(?s)(buildscript\s*\{.*?dependencies\s*\{)",
+                  root_text
+              )
+              if not match:
+                  raise SystemExit("Gradle dependencies block not found.")
+
+              insert_at = match.end()
+              root_text = (
+                  root_text[:insert_at]
+                  + "\n        classpath 'com.google.gms:google-services:4.4.2'"
+                  + root_text[insert_at:]
+              )
+              root_gradle.write_text(root_text)
+
+          app_text = app_gradle.read_text()
+          plugin_line = "apply plugin: 'com.google.gms.google-services'"
+
+          if plugin_line not in app_text:
+              app_gradle.write_text(
+                  app_text.rstrip() + "\n\n" + plugin_line + "\n"
+              )
+
+          print("Google Services plugin configured.")
+          PY
+
       - name: Set Android SDK versions
         run: |
           python3 - <<'PY'
@@ -124,7 +207,7 @@ jobs:
 
           s, n = re.subn(
               r'(?m)^(\s*versionCode\s+)\d+',
-              r'\g<1>3',
+              r'\g<1>4',
               s,
               count=1
           )
@@ -133,16 +216,32 @@ jobs:
               raise SystemExit("versionCode setting not found")
 
           p.write_text(s)
-          print("App versionCode set to 3")
+          print("App versionCode set to 4")
           PY
 
       - name: Configure Android release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
+
+          test -n "$ANDROID_KEYSTORE_BASE64" || {
+            echo "ERROR: ANDROID_KEYSTORE_BASE64 secret is missing."
+            exit 1
+          }
+
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || {
+            echo "ERROR: ANDROID_KEYSTORE_PASSWORD secret is missing."
+            exit 1
+          }
+
+          test -n "$ANDROID_KEY_PASSWORD" || {
+            echo "ERROR: ANDROID_KEY_PASSWORD secret is missing."
+            exit 1
+          }
 
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-key.jks
 
@@ -166,14 +265,15 @@ jobs:
                       storeFile file("upload-key.jks")
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                       keyAlias "bfb-upload-key"
-                      keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
                   }
               }"""
 
           if "android {" not in s:
               raise SystemExit("Android Gradle block not found")
 
-          s = s.replace("android {", signing, 1)
+          if "signingConfigs {" not in s:
+              s = s.replace("android {", signing, 1)
 
           s, n = re.subn(
               r'(buildTypes\s*\{\s*release\s*\{)',
@@ -186,11 +286,13 @@ jobs:
               raise SystemExit("Release build type not found")
 
           p.write_text(s)
+          print("Release signing configured.")
           PY
 
       - name: Build Android App Bundle
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
