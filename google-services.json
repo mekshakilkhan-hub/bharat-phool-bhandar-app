@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "680424592859",
+    "project_id": "bharat-phool-bhandar",
+    "storage_bucket": "bharat-phool-bhandar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:680424592859:android:0137b8f5e41273c7ef43fe",
+        "android_client_info": {
+          "package_name": "com.bharatphoolbhandar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsqUh8XD9GOJrIIEB4BgsAlwGDsCAim5I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
