@@ -207,7 +207,7 @@ jobs:
 
           s, n = re.subn(
               r'(?m)^(\s*versionCode\s+)\d+',
-              r'\g<1>4',
+              r'\g<1>5',
               s,
               count=1
           )
@@ -216,7 +216,7 @@ jobs:
               raise SystemExit("versionCode setting not found")
 
           p.write_text(s)
-          print("App versionCode set to 4")
+          print("App versionCode set to 5")
           PY
 
       - name: Configure Android release signing
