@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b145f">
+<meta name="description" content="भारत फूल भंडार - फूल, बुके और डेकोरेशन ऑर्डर करें">
+<link rel="manifest" href="manifest.webmanifest">
+<title>भारत फूल भंडार - Version 5</title>
+<style>
+:root{--purple:#351052;--purple2:#512276;--gold:#d7ad52;--lav:#eee4fa;--ink:#271534}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#faf7fc;color:var(--ink)}
+header{background:linear-gradient(135deg,#2c0b48,#63328a);color:white;padding:18px 16px 22px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;gap:12px}.logo{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+.brand{font-size:21px;font-weight:800;color:#f7d98c}.sub{font-size:12px;opacity:.9}.tools{margin-left:auto;display:flex;gap:8px}
+button,select{font:inherit}.tool{border:1px solid #b995d3;background:#ffffff18;color:white;border-radius:12px;padding:9px}
+.tool option{color:#271534;background:white}.hero{margin-top:18px;background:linear-gradient(110deg,#4d1b70,#8756a6);border:1px solid #d8b45f;border-radius:18px;padding:18px;display:flex;align-items:center;gap:12px}
+.hero h1{font-size:23px;margin:0 0 5px;color:#ffe4a0}.hero p{margin:0;font-size:13px}.hero img{width:112px;height:112px;object-fit:cover;border-radius:14px}
+.wrap{padding:16px;max-width:1100px;margin:auto}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}
+.sectionhead h2{font-size:19px;margin:0;color:var(--purple)}.cats{display:flex;gap:9px;overflow:auto;padding:2px 0 14px}
+.cat{white-space:nowrap;border:1px solid #d9c5e7;background:white;color:var(--purple);border-radius:22px;padding:10px 14px;font-weight:650}
+.cat.active{background:var(--purple);color:#fff;border-color:var(--gold)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{background:white;border:1px solid #eadff1;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #3510520c}
+.item img{width:100%;height:155px;object-fit:cover;background:#eee}.image-missing{display:none!important}.info{padding:10px}
+.info b{display:block;font-size:14px}.info small{color:#786783}.actions{display:flex;gap:7px;margin-top:9px}
+.add{flex:1;background:var(--purple);color:white;border:0;border-radius:10px;padding:9px;font-weight:650}
+.qty{background:var(--lav);border:0;border-radius:10px;padding:8px 10px;color:var(--purple)}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e7d9ef;padding:10px 16px;display:flex;justify-content:space-around;box-shadow:0 -4px 18px #35105212}
+.bar button{background:none;border:0;color:var(--purple);font-weight:700}.cartpanel{display:none;background:white;border:1px solid #e2d4eb;border-radius:16px;padding:14px;margin:12px 0}
+.cartpanel.show{display:block}.checkout{background:#16834b;color:white;border:0;padding:12px 16px;border-radius:12px;font-weight:700;width:100%}
+.note{font-size:12px;color:#776985;margin:12px 0}.empty{padding:25px;text-align:center;color:#7d6b89;grid-column:1/-1}
+.auth-card,.admin-panel,.payment-box{background:#fff;border:1px solid #eadff1;border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 4px 14px #3510520c}
+.auth-card h2,.admin-panel h2,.payment-box h3{color:var(--purple);margin:4px 0 10px}
+.field{width:100%;padding:11px;border:1px solid #d9c5e7;border-radius:10px;margin:6px 0 10px;font:inherit;color:var(--ink);background:#fff}
+.action-btn{background:var(--purple);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;margin:4px 4px 4px 0}
+.secondary-btn{background:var(--lav);color:var(--purple);border:0;border-radius:10px;padding:10px 12px;font-weight:700;margin:4px}
+.hidden{display:none!important}.admin-panel{display:none}.admin-panel.show{display:block}
+.status{padding:4px 8px;border-radius:8px;background:#f2eafa;font-size:12px;display:inline-block}
+.order-row{border:1px solid #eadff1;border-radius:12px;padding:10px;margin:9px 0;overflow-wrap:anywhere}
+.qr-image{width:100%;max-width:300px;height:auto;object-fit:contain;display:block;margin:12px auto;border:1px solid #eee;border-radius:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.item img{height:190px}}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+<img class="logo" src="assets/bfb-florist-logo.png" alt="भारत फूल भंडार" onerror="repairImage(this)">
+<div><div class="brand">भारत फूल भंडार</div><div class="sub">Bharat Phool Bhandar · Fresh Flowers & Decorations</div></div>
+<div class="tools">
+<select id="lang" class="tool" aria-label="Language"><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="en">English</option></select>
+<button class="tool" type="button" onclick="toggleCart()">🛒 <span id="cartCount">0</span></button>
+</div>
+</div>
+<div class="hero"><div><h1>फूलों से सजाएँ हर खास पल</h1><p>बुके · फूल · शादी और इवेंट डेकोरेशन</p></div>
+<img src="assets/bouquet-01.jpg" alt="फूलों का बुके" onerror="repairImage(this)"></div>
+</header>
+<main class="wrap">
+<div id="cartPanel" class="cartpanel">
+<div class="sectionhead"><h2>आपका Cart</h2><button class="qty" type="button" onclick="toggleCart()">बंद करें</button></div>
+<div id="cartLines"></div><button class="checkout" type="button" onclick="checkout()">WhatsApp पर ऑर्डर भेजें</button>
+<p class="note">WhatsApp नंबर पर ऑर्डर सीधे दुकान पर जाएगा।</p>
+</div>
+
+<section class="auth-card" id="customerLogin">
+<h2>ग्राहक मोबाइल OTP लॉगिन</h2>
+<p class="note">ग्राहक अपने मोबाइल नंबर पर OTP लेकर लॉगिन करें।</p>
+<input class="field" id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210">
+<div id="recaptcha-container"></div>
+<button class="action-btn" id="sendOtpBtn" type="button" onclick="sendLoginOtp()">OTP भेजें</button>
+<div id="otpArea" class="hidden"><input class="field" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
+<button class="action-btn" type="button" onclick="verifyLoginOtp()">OTP सत्यापित करें</button></div>
+<p id="authMessage" class="note" aria-live="polite"></p>
+<div id="customerSignedIn" class="hidden"><span id="customerPhone"></span>
+<button class="secondary-btn" type="button" onclick="logoutUser()">Logout</button></div>
+</section>
+
+<section class="auth-card" id="adminLoginCard">
+<h2>🔐 Admin Login</h2><p class="note">Admin अपनी Firebase Email/User ID और Password से लॉगिन करें।</p>
+<input class="field" id="adminEmail" type="email" autocomplete="username" placeholder="Admin User ID / Email">
+<input class="field" id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin Password">
+<button class="action-btn" id="adminLoginBtn" type="button" onclick="adminLogin()">Admin Login</button>
+<p id="adminLoginMessage" class="note" aria-live="polite"></p>
+</section>
+
+<section class="payment-box" id="paymentBox">
+<h3>💳 Advance Payment – Paytm UPI</h3><p>UPI ID: <b>paytm.s2zlgsh@pty</b></p>
+<img class="qr-image" src="assets/IMG-20261205-WA0001.jpg" alt="भारत फूल भंडार Paytm QR" onerror="this.alt='QR फोटो assets/IMG-20261205-WA0001.jpg नाम से अपलोड करें';this.style.display='none'">
+<p class="note">QR स्कैन करके पेमेंट करें। सफल पेमेंट के बाद Transaction ID / UTR भरें।</p>
+<input class="field" id="advanceAmount" type="number" min="1" placeholder="Advance Amount (₹)">
+<input class="field" id="transactionId" type="text" placeholder="Transaction ID / UTR">
+<input class="field" id="paymentScreenshot" type="file" accept="image/*">
+<button class="action-btn" type="button" onclick="submitOrderAndPayment()">ऑर्डर और पेमेंट विवरण भेजें</button>
+<p class="note">पेमेंट की पुष्टि Admin बैंक/UPI रिकॉर्ड देखकर करेगा। स्क्रीनशॉट अपने आप पेमेंट Verified नहीं करता।</p>
+</section>
+
+<section class="admin-panel" id="adminPanel">
+<h2>👑 भारत फूल भंडार – Admin Dashboard</h2><p id="adminWelcome" class="note">Admin Login सफल।</p>
+<button class="secondary-btn" type="button" onclick="loadAdminOrders()">ऑर्डर Refresh करें</button>
+<button class="secondary-btn" type="button" onclick="logoutUser()">Admin Logout</button>
+<div id="adminOrders"><p>ऑर्डर लोड हो रहे हैं...</p></div>
+</section>
+
+<div class="sectionhead"><h2>कैटेगरी</h2></div>
+<nav class="cats" id="cats" aria-label="फूलों की कैटेगरी">
+<button class="cat active" type="button" data-cat="All">सभी</button>
+<button class="cat" type="button" data-cat="Bouquets">बुके</button>
+<button class="cat" type="button" data-cat="Loose Flowers">Loose Flowers</button>
+<button class="cat" type="button" data-cat="Single Flowers">Single Flowers</button>
+<button class="cat" type="button" data-cat="Flower Jewellery">Flower Jewellery</button>
+<button class="cat" type="button" data-cat="Event Decoration">Event Decoration</button>
+<button class="cat" type="button" data-cat="Wedding & Garlands">हार और माला</button>
+</nav>
+<div class="sectionhead"><h2 id="listTitle">लोकप्रिय फूल और डिज़ाइन</h2></div>
+<section class="grid" id="products" aria-live="polite"></section>
+<p class="note">कीमत और उपलब्धता दुकान से पुष्टि करें। फोटो कैटलॉग में दिखाने के लिए हैं।</p>
+</main>
+<div class="bar">
+<button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂ होम</button>
+<button type="button" onclick="toggleCart()">🛒 Cart</button>
+<button type="button" onclick="contactShop()">☏ WhatsApp</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+ getAuth, RecaptchaVerifier, signInWithPhoneNumber,
+ signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+ getFirestore, collection, addDoc, query, orderBy,
+ onSnapshot, doc, getDoc, updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {
+ getStorage, ref, uploadBytes, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
+'use strict';
+const WHATSAPP_NUMBER='919764544459';
+const firebaseConfig={
+ apiKey:"AIzaSyDcmhmMeJhpTIZOtnMC7KwLGIZqdnzQHxc",
+ authDomain:"bharat-phool-bhandar.firebaseapp.com",
+ projectId:"bharat-phool-bhandar",
+ storageBucket:"bharat-phool-bhandar.firebasestorage.app",
+ messagingSenderId:"680424592859",
+ appId:"1:680424592859:web:b6c0e55f79aaf25aef43fe"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const storage=getStorage(app);
+let confirmationResult=null;
+let recaptchaVerifier=null;
+let currentUser=null;
+let isAdmin=false;
+let adminUnsubscribe=null;
+let authActionInProgress=false;
+
+function repairImage(img){
+ if(!img.dataset.retried){
+  img.dataset.retried='1';
+  const src=img.getAttribute('src')||'';
+  img.src=src.startsWith('assets/')?src.slice(7):'assets/'+src.replace(/^\.\//,'');
+  return;
+ }
+ img.classList.add('image-missing');
+}
+
+const products=[];
+function add(file,name,cat){products.push({file,name,cat});}
+function addRange(prefix,count,name,cat,ext='jpg'){
+ for(let i=1;i<=count;i++)add(`${prefix}-${String(i).padStart(2,'0')}.${ext}`,`${name} ${String(i).padStart(2,'0')}`,cat);
+}
+addRange('aamdar-haar',10,'हार / माला डिज़ाइन','Wedding & Garlands');
+addRange('bouquet',9,'फ्लावर बुके','Bouquets');
+addRange('car-decoration',19,'फ्लावर डेकोरेशन डिज़ाइन','Event Decoration');
+addRange('event-event-decoration',10,'इवेंट डेकोरेशन डिज़ाइन','Event Decoration','jpeg');
+addRange('flower-jewellery',10,'फ्लावर ज्वेलरी डिज़ाइन','Flower Jewellery');
+add('gerbera-mixed-color-bundles.png','जरबेरा – मिक्स कलर बंडल','Single Flowers');
+add('loose-01-sevanti-chrysanthemum.png','सेवंती','Loose Flowers');
+add('loose-02-yellow-marigold.png','पीला गेंदे का फूल','Loose Flowers');
+add('loose-03-orange-marigold.png','नारंगी गेंदे का फूल','Loose Flowers');
+add('loose-04-red-rose-cut-flower.png','लाल गुलाब','Loose Flowers');
+add('loose-05-nishigandha-loose-flower.png','निशिगंधा','Loose Flowers');
+add('loose-06-aster-loose-flower.png','एस्टर','Loose Flowers');
+addRange('wedding-haar',19,'हार / माला डिज़ाइन','Wedding & Garlands');
+
+let selected='All';
+const cart={};
+function render(){
+ const list=products.filter(p=>selected==='All'||p.cat===selected);
+ document.getElementById('products').innerHTML=list.map(p=>{
+  const i=products.indexOf(p);
+  return `<article class="item"><img loading="lazy" src="assets/${p.file}" alt="${p.name}" onerror="repairImage(this)">
+   <div class="info"><b>${p.name}</b><small>${p.cat}</small>
+   <div class="actions"><button class="add" type="button" onclick="addCart(${i})">＋ Add to Cart</button></div></div></article>`;
+ }).join('')||'<div class="empty">इस कैटेगरी की फोटो जल्द जोड़ी जाएगी।</div>';
+ document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('active',b.dataset.cat===selected));
+}
+function updateCartCount(){
+ document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+}
+function addCart(i){cart[i]=(cart[i]||0)+1;updateCartCount();drawCart();}
+function changeQty(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];updateCartCount();drawCart();}
+function drawCart(){
+ const rows=Object.entries(cart);
+ document.getElementById('cartLines').innerHTML=rows.length?rows.map(([i,q])=>
+ `<p>${products[i].name} — ${q}
+ <button class="qty" type="button" onclick="changeQty(${i},-1)">−</button>
+ <button class="qty" type="button" onclick="changeQty(${i},1)">＋</button></p>`).join(''):'<p>Cart खाली है।</p>';
+}
+function toggleCart(){document.getElementById('cartPanel').classList.toggle('show');drawCart();}
+function checkout(){
+ const rows=Object.entries(cart);
+ if(!rows.length){alert('पहले Cart में प्रोडक्ट जोड़ें।');return;}
+ const msg='नमस्ते भारत फूल भंडार! मुझे ये ऑर्डर करना है:\n'+rows.map(([i,q])=>products[i].name+' × '+q).join('\n');
+ window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
+}
+function contactShop(){window.open('https://wa.me/'+WHATSAPP_NUMBER,'_blank');}
+function setAuthMessage(message){document.getElementById('authMessage').textContent=message;}
+
+async function sendLoginOtp(){
+ const phone=document.getElementById('phoneNumber').value.trim();
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+  setAuthMessage('मोबाइल नंबर country code सहित लिखें। उदाहरण: +919876543210');return;
+ }
+ const btn=document.getElementById('sendOtpBtn');
+ btn.disabled=true;btn.textContent='OTP भेज रहे हैं...';
+ try{
+  if(!recaptchaVerifier){
+   recaptchaVerifier=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});
+  }
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
+  document.getElementById('otpArea').classList.remove('hidden');
+  setAuthMessage('OTP भेज दिया गया है। SMS देखें और 6 अंकों का OTP डालें।');
+ }catch(error){
+  setAuthMessage('OTP नहीं भेजा जा सका: '+(error.message||error));
+  if(recaptchaVerifier){try{await recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}
+ }finally{
+  btn.disabled=false;btn.textContent='OTP भेजें';
+ }
+}
+async function verifyLoginOtp(){
+ const code=document.getElementById('otpCode').value.trim();
+ if(!confirmationResult||!/^\d{6}$/.test(code)){setAuthMessage('6 अंकों का OTP डालें।');return;}
+ try{
+  await confirmationResult.confirm(code);
+  confirmationResult=null;
+  setAuthMessage('मोबाइल सत्यापित हो गया।');
+ }catch(error){setAuthMessage('OTP गलत या समाप्त हो गया है: '+(error.message||error));}
+}
+
+async function adminLogin(){
+ const email=document.getElementById('adminEmail').value.trim();
+ const password=document.getElementById('adminPassword').value;
+ const msg=document.getElementById('adminLoginMessage');
+ const btn=document.getElementById('adminLoginBtn');
+ if(!email||!password){msg.textContent='Admin User ID और Password भरें।';return;}
+ btn.disabled=true;btn.textContent='लॉगिन हो रहा है...';msg.textContent='Firebase से जाँच हो रही है...';
+ try{
+  authActionInProgress=true;
+  const credential=await signInWithEmailAndPassword(auth,email,password);
+  const allowed=await checkAdmin(credential.user);
+  if(!allowed){
+   await signOut(auth);
+   msg.textContent='यह Firebase User Admin नहीं है। Firestore में Admins collection के अंदर इसी UID का document और active:true होना चाहिए।';
+   return;
+  }
+  msg.textContent='Admin Login सफल। Dashboard खुल रहा है।';
+ }catch(error){
+  msg.textContent='Admin Login असफल: '+(error.message||error);
+ }finally{
+  authActionInProgress=false;btn.disabled=false;btn.textContent='Admin Login';
+ }
+}
+
+async function checkAdmin(user){
+ try{
+  const adminRef=doc(db,'Admins',user.uid);
+  const adminSnap=await getDoc(adminRef);
+  return adminSnap.exists() && adminSnap.data().active===true;
+ }catch(error){
+  console.error('Admin check failed:',error);
+  document.getElementById('adminLoginMessage').textContent='Admin जाँच में Firestore error: '+error.message;
+  return false;
+ }
+}
+
+async function logoutUser(){
+ if(adminUnsubscribe){adminUnsubscribe();adminUnsubscribe=null;}
+ isAdmin=false;
+ try{await signOut(auth);}catch(error){alert('Logout नहीं हुआ: '+error.message);}
+}
+
+async function submitOrderAndPayment(){
+ if(!currentUser||isAdmin){
+  alert('ऑर्डर भेजने के लिए ग्राहक मोबाइल OTP से लॉगिन करें।');return;
+ }
+ const rows=Object.entries(cart);
+ if(!rows.length){alert('पहले Cart में प्रोडक्ट जोड़ें।');return;}
+ const amount=Number(document.getElementById('advanceAmount').value);
+ const txn=document.getElementById('transactionId').value.trim();
+ const file=document.getElementById('paymentScreenshot').files[0];
+ if(!Number.isFinite(amount)||amount<=0){alert('Advance Amount सही डालें।');return;}
+ if(!txn){alert('Transaction ID / UTR डालें।');return;}
+ try{
+  let screenshotUrl='';
+  if(file){
+   if(file.size>5*1024*1024){alert('स्क्रीनशॉट 5 MB से छोटा रखें।');return;}
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const path=`payment-screenshots/${currentUser.uid}/${Date.now()}-${safeName}`;
+   const fileRef=ref(storage,path);
+   await uploadBytes(fileRef,file);
+   screenshotUrl=await getDownloadURL(fileRef);
+  }
+  const items=rows.map(([i,q])=>({name:products[Number(i)].name,category:products[Number(i)].cat,qty:q}));
+  const orderRef=await addDoc(collection(db,'orders'),{
+   customerUid:currentUser.uid,customerPhone:currentUser.phoneNumber,items,
+   advanceAmount:amount,transactionId:txn,screenshotUrl,
+   paymentStatus:'Pending',orderStatus:'Received',createdAt:serverTimestamp()
+  });
+  const message='नमस्ते भारत फूल भंडार! मेरा ऑर्डर ID: '+orderRef.id+
+   '\n'+items.map(x=>x.name+' × '+x.qty).join('\n')+
+   '\nAdvance: ₹'+amount+'\nUTR: '+txn+'\nपेमेंट कृपया Verify करें।';
+  window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank');
+  alert('ऑर्डर Firebase में Pending Verification के रूप में सेव हुआ।');
+ }catch(error){alert('ऑर्डर सेव नहीं हुआ: '+error.message+'। Firebase Firestore/Storage Rules जाँचें।');}
+}
+
+function loadAdminOrders(){
+ if(!currentUser||!isAdmin){alert('Admin अनुमति नहीं है।');return;}
+ if(adminUnsubscribe){adminUnsubscribe();adminUnsubscribe=null;}
+ const target=document.getElementById('adminOrders');
+ target.innerHTML='<p>ऑर्डर लोड हो रहे हैं...</p>';
+ const q=query(collection(db,'orders'),orderBy('createdAt','desc'));
+ adminUnsubscribe=onSnapshot(q,snapshot=>{
+  if(snapshot.empty){target.innerHTML='<p>अभी कोई ऑर्डर नहीं है।</p>';return;}
+  target.innerHTML='';
+  snapshot.forEach(orderDoc=>{
+   const d=orderDoc.data();
+   const el=document.createElement('div');el.className='order-row';
+   const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   el.innerHTML=`
+    <b>ऑर्डर ID:</b> ${safe(orderDoc.id)}<br>
+    <b>ग्राहक:</b> ${safe(d.customerPhone)}<br>
+    <b>प्रोडक्ट:</b> ${safe((d.items||[]).map(x=>x.name+' × '+x.qty).join(', '))}<br>
+    <b>Advance:</b> ₹${safe(d.advanceAmount)}<br>
+    <b>Transaction ID:</b> ${safe(d.transactionId)}<br>
+    <b>Payment Status:</b> <span class="status">${safe(d.paymentStatus||'Pending')}</span><br>
+    <b>Order Status:</b> ${safe(d.orderStatus||'Received')}<br>
+    ${d.screenshotUrl?`<a href="${safe(d.screenshotUrl)}" target="_blank" rel="noopener">पेमेंट स्क्रीनशॉट देखें</a><br>`:''}
+    <button class="secondary-btn" type="button" data-id="${safe(orderDoc.id)}" data-status="Verified">Verify Payment</button>
+    <button class="secondary-btn" type="button" data-id="${safe(orderDoc.id)}" data-status="Rejected">Reject Payment</button>`;
+   el.querySelectorAll('button[data-id]').forEach(button=>{
+    button.addEventListener('click',()=>updatePaymentStatus(button.dataset.id,button.dataset.status));
+   });
+   target.appendChild(el);
+  });
+ },error=>{target.textContent='Orders लोड नहीं हुए: '+error.message;});
+}
+
+async function updatePaymentStatus(id,status){
+ if(!currentUser||!isAdmin){alert('Admin access नहीं है।');return;}
+ try{
+  await updateDoc(doc(db,'orders',id),{
+   paymentStatus:status,verifiedBy:currentUser.uid,verifiedAt:serverTimestamp()
+  });
+  alert('Payment status '+status+' कर दिया गया।');
+ }catch(error){alert('Update नहीं हुआ: '+error.message);}
+}
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ isAdmin=false;
+ const signed=document.getElementById('customerSignedIn');
+ const adminPanel=document.getElementById('adminPanel');
+ if(adminUnsubscribe){adminUnsubscribe();adminUnsubscribe=null;}
+ if(!user){
+  signed.classList.add('hidden');
+  document.getElementById('sendOtpBtn').classList.remove('hidden');
+  document.getElementById('otpArea').classList.add('hidden');
+  adminPanel.classList.remove('show');
+  document.getElementById('adminWelcome').textContent='Admin Login सफल होने पर Dashboard यहाँ खुलेगा।';
+  return;
+ }
+ if(user.phoneNumber){
+  document.getElementById('customerPhone').textContent='लॉगिन: '+user.phoneNumber;
+  signed.classList.remove('hidden');
+  document.getElementById('sendOtpBtn').classList.add('hidden');
+  document.getElementById('otpArea').classList.add('hidden');
+  setAuthMessage('ग्राहक मोबाइल सत्यापित है।');
+ }
+ const emailAdmin=!!user.email;
+ if(emailAdmin){
+  const allowed=await checkAdmin(user);
+  if(allowed){
+   isAdmin=true;
+   adminPanel.classList.add('show');
+   document.getElementById('adminWelcome').textContent='Admin Login सफल: '+user.email;
+   loadAdminOrders();
+   document.getElementById('adminLoginMessage').textContent='Admin Login सफल।';
+  }else{
+   adminPanel.classList.remove('show');
+   if(!authActionInProgress){
+    document.getElementById('adminLoginMessage').textContent='यह अकाउंट Admin सूची में सक्रिय नहीं है।';
+    try{await signOut(auth);}catch(e){}
+   }
+  }
+ }else{
+  adminPanel.classList.remove('show');
+ }
+});
+
+document.getElementById('cats').addEventListener('click',event=>{
+ const button=event.target.closest('[data-cat]');
+ if(button){selected=button.dataset.cat;render();}
+});
+document.getElementById('lang').addEventListener('change',event=>{
+ if(event.target.value!=='hi')alert('मराठी और English अनुवाद अगले चरण में जोड़ा जाएगा।');
+});
+
+window.repairImage=repairImage;
+window.checkout=checkout;
+window.toggleCart=toggleCart;
+window.addCart=addCart;
+window.changeQty=changeQty;
+window.contactShop=contactShop;
+window.sendLoginOtp=sendLoginOtp;
+window.verifyLoginOtp=verifyLoginOtp;
+window.adminLogin=adminLogin;
+window.logoutUser=logoutUser;
+window.submitOrderAndPayment=submitOrderAndPayment;
+window.loadAdminOrders=loadAdminOrders;
+
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker:',error));}
+</script>
+</body>
+</html>
